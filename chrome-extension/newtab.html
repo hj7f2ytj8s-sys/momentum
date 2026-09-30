@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <main class="page">
+    <section class="hero">
+      <div id="clock" class="clock" aria-live="off">--:--</div>
+      <div id="date" class="date"></div>
+      <h1 id="greeting" class="greeting"></h1>
+    </section>
+
+    <section class="cards">
+      <div class="card">
+        <h2>Focus</h2>
+        <div id="focus-display" class="focus-display">25:00</div>
+        <div class="focus-controls">
+          <button id="focus-toggle" class="btn primary">Start</button>
+          <button id="focus-reset" class="btn">Reset</button>
+        </div>
+        <p class="hint">Silent 25-minute session. No sounds.</p>
+      </div>
+
+      <div class="card">
+        <h2>Todos</h2>
+        <form id="todo-form" class="todo-form" autocomplete="off">
+          <input id="todo-input" type="text" placeholder="Add a todo…" maxlength="200" aria-label="New todo">
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <ul id="todo-list" class="todo-list"></ul>
+        <p id="todo-empty" class="hint" hidden>Nothing to do. Enjoy the calm.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="newtab.js"></script>
+</body>
+</html>

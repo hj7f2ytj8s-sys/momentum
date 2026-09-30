@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Momentum",
+  "version": "0.3.0",
+  "description": "Momentum – a new tab with a greeting, the time, todos and a silent focus timer.",
+  "permissions": ["alarms", "storage", "notifications"],
+  "background": { "service_worker": "background.js" },
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "Open Momentum" }
+}
