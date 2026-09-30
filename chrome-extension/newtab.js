@@ -24,6 +24,7 @@ function renderGreeting() {
   name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); name.blur(); } });
   name.addEventListener("blur", () => {
     userName = name.textContent.trim();
+    if (userName.toLowerCase() === "friend" || userName === "Linus") userName = "";
     chrome.storage.local.set({ userName });
     name.textContent = userName || "Linus";
   });
@@ -130,7 +131,7 @@ chrome.storage.onChanged.addListener((changes) => {
   const data = await chrome.storage.local.get(["todos", "timer", "userName"]);
   todos = Array.isArray(data.todos) ? data.todos : [];
   if (data.timer) timer = data.timer;
-  userName = data.userName || "";
+  userName = (data.userName || "").trim().toLowerCase() === "friend" ? "" : (data.userName || "");
   renderTodos();
   renderFocus();
   tick();
@@ -176,6 +177,12 @@ async function getJSON(url) {
   return res.json();
 }
 
+async function ipPosition() {
+  const d = await getJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en");
+  if (typeof d.latitude !== "number") throw new Error("no IP location");
+  return { lat: d.latitude, lon: d.longitude, place: d.city || d.locality || d.principalSubdivision || "" };
+}
+
 async function placeName({ lat, lon }) {
   try {
     const d = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
@@ -194,7 +201,7 @@ async function fetchConditions(pos) {
   const [weather, marine, place] = await Promise.all([
     getJSON(weatherUrl),
     getJSON(marineUrl).catch(() => null),
-    placeName(pos),
+    pos.place ? Promise.resolve(pos.place) : placeName(pos),
   ]);
   return { weather, marine, place, at: Date.now() };
 }
@@ -273,16 +280,15 @@ async function loadConditions(force = false) {
     if (Date.now() - conditions.data.at < CACHE_MS) return;
   }
   try {
-    const pos = await getPosition();
+    let pos;
+    try { pos = await getPosition(); }
+    catch (geoErr) { pos = await ipPosition(); } // GPS/OS location unavailable -> approximate location from IP
     const data = await fetchConditions(pos);
     chrome.storage.local.set({ conditions: { data } });
     showConditions(data);
   } catch (err) {
-    if (!conditions) {
-      showLocationPrompt(err && err.code === 1
-        ? "Location access was blocked. Allow it for this extension to see local weather and surf."
-        : "Couldn't load conditions right now.");
-    }
+    console.error("Momentum conditions error:", err);
+    if (!conditions) showLocationPrompt("Couldn't load conditions (" + (err && err.message ? err.message : "network error") + ").");
   }
 }
 loadConditions();
