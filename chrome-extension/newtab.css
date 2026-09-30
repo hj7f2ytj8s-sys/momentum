@@ -55,3 +55,19 @@ body { color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", san
 .cond-slot b { display: block; font-size: 16px; margin-top: 2px; }
 .cond-body .btn { margin-top: 10px; }
 .cond-body .hint { text-align: left; margin: 0; }
+
+/* ---------- Surf spot & rating ---------- */
+.spot { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.spot-pin { font-size: 22px; }
+.spot-name { font-size: 18px; font-weight: 600; }
+.spot-sub { font-size: 12px; opacity: .7; margin-top: 2px; }
+.spot-link { margin-left: auto; font-size: 12px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.spot-link:hover { text-decoration: underline; }
+.rating { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.rating-label { font-size: 17px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.rating-bars { display: flex; gap: 4px; }
+.rating-bars .bar { width: 28px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
+.rating-bars.mini { justify-content: center; margin-top: 6px; }
+.rating-bars.mini .bar { width: 12px; height: 4px; }
+.surf-main { margin-top: 2px; }
+.cond-body .hint { margin-top: 12px; }
