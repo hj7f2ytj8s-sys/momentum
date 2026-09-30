@@ -12,43 +12,62 @@
   <main class="page">
     <section class="hero">
       <div id="clock" class="clock" aria-live="off">--:--</div>
-      <div id="date" class="date"></div>
-      <h1 id="greeting" class="greeting"></h1>
+      <div id="date" class="date fx"></div>
+      <h1 id="greeting" class="greeting fx"></h1>
     </section>
 
-    <section class="cards conditions">
-      <div class="card" id="weather-card">
-        <h2>Weather <span id="place" class="place"></span></h2>
-        <div id="weather-body" class="cond-body"><p class="hint">Loading…</p></div>
-      </div>
-
-      <div class="card" id="surf-card">
-        <h2>Surf today</h2>
-        <div id="surf-body" class="cond-body"><p class="hint">Loading…</p></div>
-      </div>
-    </section>
-
-    <section class="cards">
-      <div class="card">
-        <h2>Focus</h2>
-        <div id="focus-display" class="focus-display">25:00</div>
-        <div class="focus-controls">
-          <button id="focus-toggle" class="btn primary">Start</button>
-          <button id="focus-reset" class="btn">Reset</button>
+    <div class="dashboard">
+      <div class="col col-1">
+        <div class="card" id="focus-card">
+          <h2>Focus</h2>
+          <div id="focus-display" class="focus-display">25:00</div>
+          <div class="focus-controls">
+            <button id="focus-toggle" class="btn primary">Start</button>
+            <button id="focus-reset" class="btn">Reset</button>
+            <button id="focus-exit" class="btn focus-exit" type="button" title="Show everything again (Esc)">Show all</button>
+          </div>
+          <div class="sounds">
+            <div class="sounds-label">Ambient sound</div>
+            <div id="sound-chips" class="sound-chips"></div>
+            <label class="volume"><span>Volume</span><input id="sound-volume" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Sound volume"></label>
+          </div>
         </div>
-        <p class="hint">Silent 25-minute session. No sounds.</p>
+
+        <div class="card fx" id="todos-card">
+          <h2>Todos</h2>
+          <form id="todo-form" class="todo-form" autocomplete="off">
+            <input id="todo-input" type="text" placeholder="Add a todo…" maxlength="200" aria-label="New todo">
+            <button class="btn primary" type="submit">Add</button>
+          </form>
+          <ul id="todo-list" class="todo-list"></ul>
+          <p id="todo-empty" class="hint" hidden>Nothing to do. Enjoy the calm.</p>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Todos</h2>
-        <form id="todo-form" class="todo-form" autocomplete="off">
-          <input id="todo-input" type="text" placeholder="Add a todo…" maxlength="200" aria-label="New todo">
-          <button class="btn primary" type="submit">Add</button>
-        </form>
-        <ul id="todo-list" class="todo-list"></ul>
-        <p id="todo-empty" class="hint" hidden>Nothing to do. Enjoy the calm.</p>
+      <div class="col col-2 fx">
+        <div class="card" id="weather-card">
+          <h2>Weather <span id="place" class="place"></span></h2>
+          <div id="weather-body" class="cond-body"><p class="hint">Loading…</p></div>
+        </div>
+
+        <div class="card" id="surf-card">
+          <h2>Surf today</h2>
+          <div id="surf-body" class="cond-body"><p class="hint">Loading…</p></div>
+        </div>
       </div>
-    </section>
+
+      <div class="col col-3 fx">
+        <div class="card" id="news-card">
+          <h2>News <a class="src" href="https://www.tagesschau.de" target="_blank" rel="noopener noreferrer">tagesschau ↗</a></h2>
+          <div id="news-body" class="cond-body"><p class="hint">Loading…</p></div>
+        </div>
+
+        <div class="card" id="spotify-card">
+          <h2>Spotify <span id="spotify-actions" class="h2-actions"></span></h2>
+          <div id="spotify-body"></div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="newtab.js"></script>

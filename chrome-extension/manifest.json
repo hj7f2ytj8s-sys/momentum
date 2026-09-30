@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Momentum",
-  "version": "0.4.0",
-  "description": "Momentum – a new tab with a greeting, the time, weather, surf conditions, todos and a silent focus timer.",
+  "version": "0.6.0",
+  "description": "Momentum – a new tab with time, weather, surf, news, todos, Spotify and a focus timer with ambient sounds.",
   "permissions": [
     "alarms",
     "geolocation",
+    "identity",
     "notifications",
     "storage"
   ],
@@ -24,8 +25,11 @@
     "default_title": "Open Momentum"
   },
   "host_permissions": [
+    "https://accounts.spotify.com/*",
+    "https://api.bigdatacloud.net/*",
     "https://api.open-meteo.com/*",
+    "https://api.spotify.com/*",
     "https://marine-api.open-meteo.com/*",
-    "https://api.bigdatacloud.net/*"
+    "https://www.tagesschau.de/*"
   ]
 }

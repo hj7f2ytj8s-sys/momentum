@@ -118,6 +118,7 @@ function renderFocus() {
   const ms = timer.running ? timer.endTime - Date.now() : timer.remainingMs;
   focusDisplay.textContent = fmt(ms);
   focusToggle.textContent = timer.running ? "Pause" : (timer.remainingMs < DURATION_MS ? "Resume" : "Start");
+  updateFocusMode();
 }
 focusToggle.addEventListener("click", () => chrome.runtime.sendMessage({ type: timer.running ? "pause" : "start" }));
 document.getElementById("focus-reset").addEventListener("click", () => chrome.runtime.sendMessage({ type: "reset" }));
@@ -408,3 +409,438 @@ async function loadSurf() {
 
 loadWeather();
 loadSurf();
+
+
+// ---------- Focus mode: fade out everything except the clock and the timer while it runs ----------
+let inFocus = false, focusExited = false;
+function setFocusMode(on) {
+  inFocus = on;
+  const cl = document.body.classList;
+  if (on) {
+    cl.add("focus-fading");
+    setTimeout(() => { if (inFocus) cl.add("focus-mode"); }, 450);
+  } else {
+    cl.remove("focus-mode");
+    requestAnimationFrame(() => requestAnimationFrame(() => cl.remove("focus-fading")));
+  }
+}
+function updateFocusMode() {
+  if (!timer.running) focusExited = false;
+  const want = timer.running && !focusExited;
+  if (want !== inFocus) setFocusMode(want);
+}
+document.getElementById("focus-exit").addEventListener("click", () => { focusExited = true; updateFocusMode(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && inFocus) { focusExited = true; updateFocusMode(); } });
+
+// ---------- Ambient sounds (generated in the browser with Web Audio - no files, works offline) ----------
+const SOUNDS = [
+  { id: "rain",  label: "🌧️ Rain" },
+  { id: "ocean", label: "🌊 Ocean" },
+  { id: "wind",  label: "🍃 Wind" },
+  { id: "brown", label: "〰️ Brown noise" },
+  { id: "fire",  label: "🔥 Fireplace" },
+];
+let actx = null, master = null, active = null, volume = 0.5;
+const noiseCache = {};
+
+function audio() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain();
+    master.gain.value = volume;
+    master.connect(actx.destination);
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function noiseBuffer(kind) {
+  if (noiseCache[kind]) return noiseCache[kind];
+  const c = audio(), len = c.sampleRate * 4;
+  const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    if (kind === "white") d[i] = w;
+    else if (kind === "pink") {
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+    } else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } // brown
+  }
+  return (noiseCache[kind] = buf);
+}
+function noiseSrc(kind, stops) {
+  const s = actx.createBufferSource();
+  s.buffer = noiseBuffer(kind); s.loop = true; s.start();
+  stops.push(() => s.stop());
+  return s;
+}
+function lfo(freq, depth, target, stops) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.value = freq; g.gain.value = depth;
+  o.connect(g); g.connect(target); o.start();
+  stops.push(() => o.stop());
+}
+function filt(type, freq, q) {
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f;
+}
+function gainNode(v) { const g = actx.createGain(); g.gain.value = v; return g; }
+
+const BUILDERS = {
+  rain(out, stops) {
+    const g1 = gainNode(0.32);
+    noiseSrc("white", stops).connect(filt("highpass", 700)).connect(filt("lowpass", 7500)).connect(g1).connect(out);
+    const g2 = gainNode(0.3);
+    noiseSrc("pink", stops).connect(filt("lowpass", 1400)).connect(g2).connect(out);
+  },
+  ocean(out, stops) {
+    const wave = gainNode(0.5);
+    noiseSrc("brown", stops).connect(filt("lowpass", 1100)).connect(wave).connect(out);
+    lfo(0.09, 0.4, wave.gain, stops);
+    const foam = gainNode(0.07);
+    noiseSrc("white", stops).connect(filt("highpass", 2200)).connect(filt("lowpass", 5500)).connect(foam).connect(out);
+    lfo(0.09, 0.06, foam.gain, stops);
+    lfo(0.14, 0.12, wave.gain, stops);
+  },
+  wind(out, stops) {
+    const bp = filt("bandpass", 450, 0.7), g = gainNode(0.6);
+    noiseSrc("pink", stops).connect(bp).connect(g).connect(out);
+    lfo(0.06, 220, bp.frequency, stops);
+    lfo(0.11, 0.25, g.gain, stops);
+  },
+  brown(out, stops) {
+    noiseSrc("brown", stops).connect(gainNode(0.8)).connect(out);
+  },
+  fire(out, stops) {
+    noiseSrc("brown", stops).connect(filt("lowpass", 420)).connect(gainNode(0.6)).connect(out);
+    let alive = true, timer = null;
+    const crackle = () => {
+      if (!alive) return;
+      const n = Math.floor(actx.sampleRate * (0.015 + Math.random() * 0.05));
+      const buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const src = actx.createBufferSource(); src.buffer = buf;
+      src.connect(filt("highpass", 1200)).connect(gainNode(0.12 + Math.random() * 0.5)).connect(out);
+      src.start();
+      timer = setTimeout(crackle, 30 + Math.random() * 380);
+    };
+    crackle();
+    stops.push(() => { alive = false; clearTimeout(timer); });
+  },
+};
+
+function stopSound() {
+  if (!active) return;
+  const a = active; active = null;
+  a.out.gain.setTargetAtTime(0, actx.currentTime, 0.25);
+  setTimeout(() => { a.stops.forEach((f) => { try { f(); } catch {} }); a.out.disconnect(); }, 1200);
+}
+function startSound(id) {
+  stopSound();
+  const c = audio(), out = c.createGain(), stops = [];
+  out.gain.value = 0; out.connect(master);
+  BUILDERS[id](out, stops);
+  out.gain.setTargetAtTime(1, c.currentTime, 0.5);
+  active = { id, out, stops };
+}
+
+const chipsEl = document.getElementById("sound-chips");
+const volEl = document.getElementById("sound-volume");
+function renderChips() {
+  chipsEl.textContent = "";
+  for (const s of SOUNDS) {
+    const b = el("button", "chip" + (active && active.id === s.id ? " active" : ""), s.label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(!!active && active.id === s.id));
+    b.addEventListener("click", () => {
+      if (active && active.id === s.id) stopSound(); else startSound(s.id);
+      renderChips();
+    });
+    chipsEl.append(b);
+  }
+}
+volEl.addEventListener("input", () => {
+  volume = Number(volEl.value);
+  if (master) master.gain.setTargetAtTime(volume, actx.currentTime, 0.05);
+  chrome.storage.local.set({ soundVolume: volume });
+});
+(async () => {
+  const { soundVolume } = await chrome.storage.local.get("soundVolume");
+  if (typeof soundVolume === "number") { volume = soundVolume; volEl.value = String(volume); }
+  renderChips();
+})();
+
+// ---------- News (tagesschau) ----------
+const newsBody = document.getElementById("news-body");
+const NEWS_TTL = 15 * 60 * 1000;
+
+const safeNewsUrl = (u) => typeof u === "string" && u.startsWith("https://www.tagesschau.de/") ? u : null;
+
+async function fetchNews() {
+  let items = [];
+  try {
+    const d = await getJSON("https://www.tagesschau.de/api2u/homepage/");
+    items = (d.news || [])
+      .map((n) => ({ title: n.title, topline: n.topline || "", url: safeNewsUrl(n.shareURL) || safeNewsUrl(n.detailsweb), date: n.date }))
+      .filter((n) => n.title && n.url);
+  } catch { /* fall back to RSS below */ }
+  if (!items.length) {
+    const res = await fetch("https://www.tagesschau.de/index~rss2.xml");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const xml = new DOMParser().parseFromString(await res.text(), "text/xml");
+    items = [...xml.querySelectorAll("item")].map((it) => ({
+      title: it.querySelector("title")?.textContent?.trim(),
+      topline: "",
+      url: safeNewsUrl(it.querySelector("link")?.textContent?.trim()),
+      date: it.querySelector("pubDate")?.textContent,
+    })).filter((n) => n.title && n.url);
+  }
+  const seen = new Set();
+  items = items.filter((n) => !seen.has(n.url) && seen.add(n.url)).slice(0, 7);
+  if (!items.length) throw new Error("no headlines");
+  return { items, at: Date.now() };
+}
+
+function ago(dateStr) {
+  const t = Date.parse(dateStr);
+  if (!t) return "";
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
+
+function renderNews(data) {
+  newsBody.textContent = "";
+  const ul = el("ul", "news-list");
+  for (const n of data.items) {
+    const li = document.createElement("li");
+    const a = el("a", null, n.title);
+    a.href = n.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    li.append(a);
+    const meta = [n.topline, ago(n.date)].filter(Boolean).join(" · ");
+    if (meta) li.append(el("div", "news-meta", meta));
+    ul.append(li);
+  }
+  newsBody.append(ul);
+}
+
+async function loadNews() {
+  const { newsCache } = await chrome.storage.local.get("newsCache");
+  if (newsCache) {
+    renderNews(newsCache);
+    if (Date.now() - newsCache.at < NEWS_TTL) return;
+  }
+  try {
+    const data = await fetchNews();
+    chrome.storage.local.set({ newsCache: data });
+    renderNews(data);
+  } catch (err) {
+    console.error("Momentum news error:", err);
+    if (!newsCache) { newsBody.textContent = ""; newsBody.append(el("p", "hint", "Couldn't load headlines (" + (err && err.message ? err.message : "network error") + ").")); }
+  }
+}
+loadNews();
+
+// ---------- Spotify: connect your account (PKCE) to list your playlists; official embedded player ----------
+const spotifyBody = document.getElementById("spotify-body");
+const spotifyActions = document.getElementById("spotify-actions");
+const SPOTIFY_TYPES = ["playlist", "album", "track", "artist", "episode", "show"];
+const SP_SCOPES = "playlist-read-private playlist-read-collaborative";
+
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const randomString = (n) => b64url(crypto.getRandomValues(new Uint8Array(n))).slice(0, n);
+const lsGet = (keys) => chrome.storage.local.get(keys);
+const lsSet = (obj) => chrome.storage.local.set(obj);
+
+function parseSpotify(input) {
+  const t = String(input || "").trim();
+  let m = t.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]{10,30})/);
+  if (!m) m = t.match(/^spotify:(playlist|album|track|artist|episode|show):([A-Za-z0-9]{10,30})$/);
+  return m && SPOTIFY_TYPES.includes(m[1]) ? { type: m[1], id: m[2] } : null;
+}
+
+async function spotifyTokenRequest(params) {
+  const res = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(params),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error_description || d.error || "HTTP " + res.status);
+  return d;
+}
+
+async function spotifyLogin(clientId) {
+  const verifier = randomString(96);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const redirectUri = chrome.identity.getRedirectURL();
+  const state = randomString(16);
+  const url = "https://accounts.spotify.com/authorize?" + new URLSearchParams({
+    client_id: clientId, response_type: "code", redirect_uri: redirectUri, scope: SP_SCOPES,
+    code_challenge_method: "S256", code_challenge: challenge, state,
+  });
+  const redirected = await chrome.identity.launchWebAuthFlow({ url, interactive: true });
+  const q = new URL(redirected).searchParams;
+  if (q.get("error")) throw new Error(q.get("error"));
+  if (q.get("state") !== state) throw new Error("state mismatch");
+  const t = await spotifyTokenRequest({
+    client_id: clientId, grant_type: "authorization_code", code: q.get("code"), redirect_uri: redirectUri, code_verifier: verifier,
+  });
+  await lsSet({ spotifyClientId: clientId, spotifyAuth: { access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + t.expires_in * 1000 } });
+}
+
+async function spotifyAccessToken() {
+  const { spotifyAuth, spotifyClientId } = await lsGet(["spotifyAuth", "spotifyClientId"]);
+  if (!spotifyAuth) throw new Error("not connected");
+  if (Date.now() < spotifyAuth.expires_at - 60000) return spotifyAuth.access_token;
+  try {
+    const t = await spotifyTokenRequest({ client_id: spotifyClientId, grant_type: "refresh_token", refresh_token: spotifyAuth.refresh_token });
+    const next = { access_token: t.access_token, refresh_token: t.refresh_token || spotifyAuth.refresh_token, expires_at: Date.now() + t.expires_in * 1000 };
+    await lsSet({ spotifyAuth: next });
+    return next.access_token;
+  } catch (e) {
+    await chrome.storage.local.remove("spotifyAuth");
+    throw new Error("session expired - please reconnect");
+  }
+}
+
+async function fetchPlaylists() {
+  const token = await spotifyAccessToken();
+  const all = [];
+  let url = "https://api.spotify.com/v1/me/playlists?limit=50";
+  while (url && all.length < 150) {
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
+    if (res.status === 401) { await chrome.storage.local.remove("spotifyAuth"); throw new Error("session expired - please reconnect"); }
+    if (!res.ok) throw new Error("Spotify said HTTP " + res.status + (res.status === 403 ? " (your app may need your account under User management in the Spotify dashboard)" : ""));
+    const d = await res.json();
+    for (const p of d.items || []) if (p && p.id) all.push({ id: p.id, name: p.name || "Untitled", image: p.images && p.images[0] ? p.images[0].url : "" });
+    url = d.next;
+  }
+  return all;
+}
+
+function linkBtn(label, fn) {
+  const b = el("button", "link-btn", label); b.type = "button"; b.addEventListener("click", fn); return b;
+}
+
+function playerFrame(p) {
+  const f = document.createElement("iframe");
+  f.src = `https://open.spotify.com/embed/${p.type}/${p.id}?utm_source=generator&theme=0`;
+  f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  f.title = "Spotify player";
+  return f;
+}
+
+function linkForm(hasCurrent, errorText) {
+  const wrap = el("div");
+  const form = el("form", "spotify-form"); form.autocomplete = "off";
+  const input = el("input"); input.type = "text"; input.placeholder = "Paste a Spotify playlist, album or song link…"; input.setAttribute("aria-label", "Spotify link");
+  const btn = el("button", "btn primary", "Load"); btn.type = "submit";
+  form.append(input, btn);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p = parseSpotify(input.value);
+    if (!p) { wrap.querySelector(".spotify-err")?.remove(); wrap.append(el("p", "spotify-err", "That doesn't look like a Spotify link. In Spotify: Share → Copy link.")); return; }
+    await lsSet({ spotify: p });
+    loadSpotify();
+  });
+  wrap.append(form);
+  if (errorText) wrap.append(el("p", "spotify-err", errorText));
+  return wrap;
+}
+
+function setupView(errorText) {
+  const wrap = el("div", "sp-setup");
+  const redirect = chrome.identity.getRedirectURL();
+  const ol = document.createElement("ol");
+  const li1 = document.createElement("li");
+  li1.append("Open ");
+  const a = el("a", null, "developer.spotify.com/dashboard"); a.href = "https://developer.spotify.com/dashboard"; a.target = "_blank"; a.rel = "noopener noreferrer";
+  li1.append(a, " and create an app (any name; tick “Web API”).");
+  const li2 = document.createElement("li");
+  li2.append("Add this Redirect URI to the app:", el("code", null, redirect));
+  const copy = el("button", "btn", "Copy"); copy.type = "button";
+  copy.addEventListener("click", () => { navigator.clipboard.writeText(redirect); copy.textContent = "Copied"; });
+  li2.append(copy);
+  const li3 = document.createElement("li"); li3.append("Paste the app’s Client ID below and connect.");
+  ol.append(li1, li2, li3);
+  const form = el("form", "spotify-form"); form.autocomplete = "off";
+  const input = el("input"); input.type = "text"; input.placeholder = "Client ID"; input.setAttribute("aria-label", "Spotify Client ID");
+  lsGet("spotifyClientId").then((d) => { if (d.spotifyClientId) input.value = d.spotifyClientId; });
+  const btn = el("button", "btn primary", "Connect"); btn.type = "submit";
+  form.append(input, btn);
+  const err = el("p", "spotify-err"); err.hidden = !errorText; err.textContent = errorText || "";
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = input.value.trim();
+    if (!/^[a-f0-9]{32}$/i.test(id)) { err.hidden = false; err.textContent = "A Client ID is 32 letters/numbers (copy it from the app’s page)."; return; }
+    btn.disabled = true; btn.textContent = "Connecting…";
+    try { await spotifyLogin(id); loadSpotify(); }
+    catch (ex) { btn.disabled = false; btn.textContent = "Connect"; err.hidden = false; err.textContent = "Couldn't connect: " + (ex && ex.message ? ex.message : ex); }
+  });
+  wrap.append(ol, form, err, el("div", "sp-or", "Or just paste a link (no account needed):"), linkForm(false));
+  return wrap;
+}
+
+async function loadSpotify() {
+  const st = await lsGet(["spotify", "spotifyAuth", "spotifyClientId"]);
+  const selected = st.spotify && SPOTIFY_TYPES.includes(st.spotify.type) && /^[A-Za-z0-9]+$/.test(st.spotify.id || "") ? st.spotify : null;
+  spotifyBody.textContent = "";
+  spotifyActions.textContent = "";
+
+  if (st.spotifyAuth) {
+    spotifyActions.append(
+      linkBtn("Paste link", () => { spotifyBody.prepend(linkForm(true)); }),
+      linkBtn("Disconnect", async () => { await chrome.storage.local.remove(["spotifyAuth"]); loadSpotify(); }),
+    );
+    if (selected) spotifyBody.append(playerFrame(selected));
+    const grid = el("div", "pl-grid");
+    grid.append(el("p", "hint", "Loading your playlists…"));
+    spotifyBody.append(grid);
+    try {
+      const lists = await fetchPlaylists();
+      grid.textContent = "";
+      if (!lists.length) { grid.append(el("p", "hint", "No playlists found in your library.")); return; }
+      if (!selected) {
+        const first = { type: "playlist", id: lists[0].id };
+        grid.before(playerFrame(first));
+      }
+      const frame = () => spotifyBody.querySelector("iframe");
+      for (const p of lists) {
+        const tile = el("button", "pl-tile" + (selected && selected.id === p.id ? " active" : ""));
+        tile.type = "button"; tile.title = p.name;
+        if (p.image) { const img = document.createElement("img"); img.src = p.image; img.alt = ""; img.loading = "lazy"; tile.append(img); }
+        else tile.append(el("div", "pl-ph"));
+        tile.append(el("div", "pl-name", p.name));
+        tile.addEventListener("click", async () => {
+          const sel = { type: "playlist", id: p.id };
+          await lsSet({ spotify: sel });
+          const f = frame(); const nf = playerFrame(sel);
+          if (f) f.replaceWith(nf); else grid.before(nf);
+          grid.querySelectorAll(".pl-tile").forEach((t) => t.classList.remove("active"));
+          tile.classList.add("active");
+        });
+        grid.append(tile);
+      }
+    } catch (err) {
+      console.error("Momentum spotify error:", err);
+      grid.textContent = "";
+      grid.append(el("p", "spotify-err", String(err && err.message ? err.message : err)));
+      if (!(await lsGet("spotifyAuth")).spotifyAuth) spotifyBody.append(setupView("Please reconnect your Spotify account."));
+    }
+    return;
+  }
+
+  if (selected) {
+    spotifyActions.append(
+      linkBtn("Connect account", () => { spotifyBody.textContent = ""; spotifyBody.append(setupView()); }),
+      linkBtn("Change", () => { spotifyBody.prepend(linkForm(true)); }),
+    );
+    spotifyBody.append(playerFrame(selected));
+    return;
+  }
+  spotifyBody.append(setupView());
+}
+loadSpotify();
