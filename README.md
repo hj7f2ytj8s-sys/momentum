@@ -46,7 +46,7 @@ Everything is stored in `chrome.storage.local`, inside your browser profile. The
 | `spotify`, `spotifyClientId` | Selected playlist or link, and your Client ID | Restore the player |
 | `spotifyAuth` | Access token, refresh token, expiry | Stay connected |
 
-**Disconnect** removes the Spotify tokens; the Client ID and selected item remain. Removing the extension deletes its stored data.
+**Disconnect** removes the Spotify tokens; the Client ID and selected item remain. Removing the extension deletes its stored data. The embedded Spotify player is a page from Spotify and may store its own cookies, which the extension does not control.
 
 ## User interaction
 
@@ -117,8 +117,8 @@ push.command        author's helper script (see Limitations)
 - Ambient sounds stop when their tab is closed.
 - News is in German only, and units are metric.
 - Todos stay in one browser profile; there is no sync.
-- Connecting a Spotify account, the desktop notification and the toolbar badge were not covered by the walkthrough. Testing was on macOS only.
-- `push.command` is the author's macOS helper that commits all changes and pushes `main`. It is not needed to use the extension.
+- Connecting a Spotify account, the desktop notification and the toolbar badge were not covered by the walkthrough. Testing used Google Chrome 158 on macOS only.
+- `push.command` is the author's macOS helper that commits all changes and then pushes `main`, even if another branch is checked out. It is not needed to use the extension.
 
 **Assistance**
 - AI: the code, icons and background image were created with Claude (Anthropic) from the author's instructions. Claude Code then wrote this README, ran the walkthrough, took the screenshots, removed the unused files and ran the publication audit ([`AUDIT.md`](AUDIT.md)).

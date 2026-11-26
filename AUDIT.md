@@ -41,3 +41,46 @@ No secrets, email addresses or local paths were found in the files. Every declar
 ### Checks after the fixes
 
 On commit `beca9c5`, an automated walkthrough in headless Chrome passed all 27 checks and 3 static checks passed (see [`docs/test-log.txt`](docs/test-log.txt)). The ignore rules were checked for `.DS_Store`, `.env`, `.env.local`, key files, packed extensions and `node_modules/`.
+
+## Round 2
+
+- **Date:** 2026-11-26
+- **Commit audited:** `0ffb817`
+
+### What was checked
+
+- The same prompt and all round 1 searches and checks, repeated on the updated commit (10 commits searched).
+- A comparison with round 1: in `chrome-extension/`, the only change is the removal of the popup files. `push.command` is unchanged.
+- `manifest.json` and `background.js` read again; the new README, `.gitignore` and test log reviewed against the code.
+- README section headings and relative links, and the content of the default branch.
+
+### Results
+
+- No secrets, email addresses or local paths in tracked files, and no secret patterns in any commit.
+- No metadata chunks found in the images, including the screenshots.
+- All seven README topics are present and relative links resolve.
+
+### Findings and decisions
+
+| # | Type | Finding | Location | Decision and fix |
+|---|---|---|---|---|
+| 17 | Confirmed | The default branch does not yet contain the README or the fixes. | `main` | **To resolve** by merging the pull request for this branch. |
+| 18 | Possible concern | Data persistence did not mention that the embedded Spotify player may store its own cookies. | `README.md` | **Documented** in the README. |
+| 19 | Improvement | `push.command` pushes `main` even when another branch is checked out. | `push.command` | **Documented** in the README; script unchanged. |
+| 20 | Possible concern | Only Chrome 158 on macOS was tested. | `README.md` | **Documented** in the README. |
+
+### Remaining limitations and accepted risks
+
+- `push.command` kept (findings 7 and 19) and default greeting name kept (finding 8).
+- No `LICENSE` file (finding 9) and no automated tests (finding 11).
+- Relay email address and brief early commit messages in Git history (findings 10 and 14).
+- Spotify tokens stored unencrypted in extension storage (finding 13).
+- Fixed surf location (finding 15) and third-party content and terms (finding 16).
+
+### Not verified
+
+- Connecting a Spotify account, the desktop notification, the toolbar badge and the real location prompt.
+- Other Chrome versions, other Chromium browsers, Windows and Linux.
+- The terms of use of Open-Meteo, BigDataCloud, tagesschau and Spotify.
+- The origin of the images beyond the author's statement that they were created with Claude.
+- A pattern search and manual review cannot prove that no sensitive data or security problem exists.
