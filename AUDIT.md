@@ -69,6 +69,14 @@ On commit `beca9c5`, an automated walkthrough in headless Chrome passed all 27 c
 | 19 | Improvement | `push.command` pushes `main` even when another branch is checked out. | `push.command` | **Documented** in the README; script unchanged. |
 | 20 | Possible concern | Only Chrome 158 on macOS was tested. | `README.md` | **Documented** in the README. |
 
+### Final check (2026-11-26)
+
+On a fresh clone of commit `1f3cfae`, the walkthrough passed all 27 checks without console errors, and the repeated searches found no secrets. This check was not a third audit round, but it found one more issue:
+
+| # | Type | Finding | Location | Decision and fix |
+|---|---|---|---|---|
+| 21 | Confirmed | The repository is private: without logging in, its page returns HTTP 404. The course requires a public repository. Neither audit round had checked this. | GitHub repository settings | **To resolve** by the author before submission. |
+
 ### Remaining limitations and accepted risks
 
 - `push.command` kept (findings 7 and 19) and default greeting name kept (finding 8).
