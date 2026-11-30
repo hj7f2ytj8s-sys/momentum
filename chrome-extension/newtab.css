@@ -135,3 +135,6 @@ body { color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", san
 .sp-setup code { display: block; margin: 4px 0; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.1); font-size: 11px; word-break: break-all; user-select: all; }
 .sp-setup a { color: var(--accent); }
 .sp-or { margin: 14px 0 8px; font-size: 12px; opacity: .65; }
+
+.credit { margin: 0; font-size: 11px; text-align: center; opacity: .6; }
+.credit a { color: inherit; }
