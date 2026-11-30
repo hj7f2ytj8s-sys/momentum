@@ -64,7 +64,7 @@ On commit `beca9c5`, an automated walkthrough in headless Chrome passed all 27 c
 
 | # | Type | Finding | Location | Decision and fix |
 |---|---|---|---|---|
-| 17 | Confirmed | The default branch does not yet contain the README or the fixes. | `main` | **To resolve** by merging the pull request for this branch. |
+| 17 | Confirmed | The default branch does not yet contain the README or the fixes. | `main` | **Fixed:** merged with pull request #1; checked on 2026-11-30. |
 | 18 | Possible concern | Data persistence did not mention that the embedded Spotify player may store its own cookies. | `README.md` | **Documented** in the README. |
 | 19 | Improvement | `push.command` pushes `main` even when another branch is checked out. | `push.command` | **Documented** in the README; script unchanged. |
 | 20 | Possible concern | Only Chrome 158 on macOS was tested. | `README.md` | **Documented** in the README. |
@@ -75,7 +75,18 @@ On a fresh clone of commit `1f3cfae`, the walkthrough passed all 27 checks witho
 
 | # | Type | Finding | Location | Decision and fix |
 |---|---|---|---|---|
-| 21 | Confirmed | The repository is private: without logging in, its page returns HTTP 404. The course requires a public repository. Neither audit round had checked this. | GitHub repository settings | **To resolve** by the author before submission. |
+| 21 | Confirmed | The repository is private: without logging in, its page returns HTTP 404. The course requires a public repository. Neither audit round had checked this. | GitHub repository settings | **Fixed:** the author made the repository public; checked on 2026-11-30. |
+
+### Post-merge check (2026-11-30)
+
+On `main` at commit `0d9e5bb`, after pull request #1:
+
+- Without logging in, the repository page, README, audit record and a screenshot returned HTTP 200, and a fresh clone succeeded.
+- The walkthrough passed all 27 checks on that clone without console errors.
+- The repeated searches covered 13 commits and found no secret patterns, and no email addresses or local paths in tracked files. Commit metadata holds relay addresses (finding 14) and, for the merge commit, a GitHub address.
+- Findings 17 and 21 are resolved.
+
+This was a check of the merged result, not a further audit round. Documentation changes made after commit `0d9e5bb` were not audited again.
 
 ### Remaining limitations and accepted risks
 

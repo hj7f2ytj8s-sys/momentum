@@ -103,6 +103,8 @@ push.command        author's helper script (see Limitations)
 
 ### Challenge: leftover popup files
 
+Claude Code found and resolved this problem while preparing the project for publication.
+
 - **Problem**: the repository held `popup.html`, `popup.js` and `popup.css`, but the manifest declared no popup, and `popup.js` looked for timer elements that `popup.html` did not contain. It was unclear which code was really in use.
 - **Approach**: searched the manifest and all other files for references, found none, removed the three files, and then checked that the extension still loads and the timer works.
 - **Takeaway**: after changing a design, remove what it replaced, so the repository shows only the code that runs.
