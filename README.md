@@ -29,7 +29,7 @@ The extension calls these services directly from your browser. None of them need
 | [Open-Meteo marine API](https://open-meteo.com/en/docs/marine-weather-api) | Hourly wave and swell data for the surf spot | The surf spot's coordinates |
 | [BigDataCloud reverse geocoding](https://www.bigdatacloud.com/) | The place name; an approximate location if the browser provides none | Your coordinates, or only your internet address |
 | [tagesschau](https://www.tagesschau.de/) | Headlines from its JSON feed, with the RSS feed as fallback | Nothing about you beyond the request |
-| [Spotify](https://developer.spotify.com/) (optional) | Sign-in, your playlists and the embedded player | Your app's Client ID and sign-in tokens |
+| [Spotify](https://developer.spotify.com/) (optional) | Sign-in, your playlists, their cover images (loaded from the addresses Spotify returns) and the embedded player | Your app's Client ID and sign-in tokens |
 
 The map link on the surf card opens Google Maps only when you click it. Weather and surf data are refreshed after 30 minutes and news after 15 minutes, when a new tab is opened.
 
@@ -46,7 +46,7 @@ Everything is stored in `chrome.storage.local`, inside your browser profile. The
 | `spotify`, `spotifyClientId` | Selected playlist or link, and your Client ID | Restore the player |
 | `spotifyAuth` | Access token, refresh token, expiry | Stay connected |
 
-**Disconnect** removes the Spotify tokens; the Client ID and selected item remain. Removing the extension deletes its stored data. The embedded Spotify player is a page from Spotify and may store its own cookies, which the extension does not control.
+**Disconnect** removes the Spotify tokens; the Client ID and selected item remain. The tokens are also removed if Spotify rejects them, but kept if Spotify cannot be reached. Removing the extension deletes its stored data. The embedded Spotify player is a page from Spotify and may store its own cookies, which the extension does not control.
 
 ## User interaction
 
@@ -72,7 +72,9 @@ Requirements: Google Chrome. There is no build step and there are no packages to
 4. Click **Load unpacked** and select the `chrome-extension` folder.
 5. Open a new tab. If Chrome asks whether to keep the new tab page change, keep it.
 
-If the browser cannot provide your location, the extension uses an approximate one based on your internet connection.
+**Location.** Chrome shows no location prompt for this extension, because the manifest requests the `geolocation` permission. When you open a new tab and the weather needs refreshing, your coordinates are requested and sent to the weather and place name services. Your operating system may ask for permission separately. If no location is available, the extension uses an approximate one based on your internet connection.
+
+**Keep the folder in place.** Chrome derives an unpacked extension's ID from its folder. Moving the folder can therefore reset your todos and settings and change the Spotify Redirect URI.
 
 **Spotify (optional).** Create an app in the [Spotify developer dashboard](https://developer.spotify.com/dashboard) with "Web API" selected, add the Redirect URI shown on the Spotify card, then paste the app's Client ID into the card and click **Connect**. If Spotify answers with error 403, add your account under the app's user management. No client secret is used or needed.
 
@@ -119,10 +121,12 @@ Claude Code found and resolved this problem while preparing the project for publ
 - Ambient sounds stop when their tab is closed.
 - News is in German only, and units are metric.
 - Todos stay in one browser profile; there is no sync.
-- The automated walkthrough did not cover connecting a Spotify account, the desktop notification, the toolbar badge or the real location prompt; the author tested these manually. The walkthrough ran only on Google Chrome 158 on macOS.
+- The automated walkthrough did not cover connecting a Spotify account, the desktop notification, the toolbar badge, clicking the toolbar icon, the real location lookup or the internet-address location fallback. The author reports testing the Spotify connection, the notification and the badge, and that the weather feature works; it is not known whether macOS asked for permission or which location source was used. Clicking the toolbar icon and the fallback were not tested. The walkthrough ran only on Google Chrome 158 on macOS.
+- The terms of use of the data services and Spotify were not checked.
 - `push.command` is the author's macOS helper that commits all changes and then pushes `main`, even if another branch is checked out. It is not needed to use the extension.
 
 **Assistance**
 - AI: the code, icons and background image were created with Claude (Anthropic) from the author's instructions. Claude Code then wrote this README, ran the walkthrough, took the screenshots, removed the unused files and ran the publication audit ([`AUDIT.md`](AUDIT.md)).
+- License: the code is available under the [MIT License](LICENSE). It does not cover third-party headlines, data or artwork.
 - External code: no libraries. The pink noise filter uses the widely published coefficients by Paul Kellet.
 - Data and content: weather and wave data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0); headlines © tagesschau.de; player and playlist content by Spotify; place names by BigDataCloud.

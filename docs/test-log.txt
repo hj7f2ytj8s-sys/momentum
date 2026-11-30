@@ -1,10 +1,10 @@
 Momentum test log
 
-Date:     2026-11-26
-Code:     commit beca9c5 (feature/docs-and-audit)
+Date:     2026-11-30
+Code:     commit 092e962 (fix/audit-round-3)
 Browser:  Google Chrome 158.0.8127.37, headless, macOS
-Method:   automated walkthrough run by Claude Code through the DevTools protocol.
-          The walkthrough script is not part of this repository.
+Method:   automated checks run by Claude Code through the DevTools protocol.
+          The test scripts are not part of this repository.
 Notes:    A fixed test location (central Lisbon) replaced the real one, and the
           internet-address location fallback was blocked, so it was not tested.
           Sound was muted: the check covers that sounds start, not how they sound.
@@ -24,7 +24,7 @@ PASS  mark a todo done
 PASS  edit and delete todos; changes survive reload
 PASS  edited name survives reload
 PASS  empty name falls back to the default
-PASS  weather loads for the test location (place shown: Lisbon)
+PASS  weather loads for the test location
 PASS  surf card shows rating and three time slots
 PASS  news headlines load
 PASS  7 headlines, all linking to tagesschau.de
@@ -45,12 +45,28 @@ PASS  Escape leaves focus mode
 PASS  when the alarm fires, the session ends and the timer resets
 
 Console errors or warnings: none
-Result: all 27 walkthrough checks and 3 static checks passed.
 
-Not covered by the walkthrough: connecting a Spotify account, the desktop
-notification appearing, the toolbar icon and badge, and the real location prompt.
+Spotify sign-in and data credit
+Spotify replies were simulated inside the page with made-up tokens. The offline,
+server error and credit checks failed before the fixes in this branch.
+PASS  offline: stays signed in (error: couldn't reach Spotify - please try again)
+PASS  Spotify server error: stays signed in (error: couldn't reach Spotify - please try again)
+PASS  rejected token: signed out (error: session expired - please reconnect)
+PASS  successful refresh: new token used (token new)
+PASS  weather data credit is shown on the page (shown)
+PASS  credit is hidden in focus mode (none)
 
-Manual test by the author (reported 2026-11-30)
+Location permission (new browser profile, nothing granted by the test)
+PASS  geolocation permission is already granted, so Chrome shows no prompt
+
+Result: all 27 walkthrough checks, 6 further checks, 1 permission check and
+3 static checks passed.
+
+Manual test by the author (reported 2026-11-30, before this branch)
 The author reports that connecting a Spotify account, the desktop notification,
-the toolbar badge and the real location prompt work. Claude Code did not
-observe this test.
+the toolbar badge and the weather feature work. It is not known whether macOS
+asked for location permission or which location source was used. Claude Code
+did not observe this test.
+
+Not tested: clicking the toolbar icon, the internet-address location fallback
+and the real location lookup.
