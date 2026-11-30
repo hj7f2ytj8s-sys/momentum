@@ -119,7 +119,7 @@ Claude Code found and resolved this problem while preparing the project for publ
 - Ambient sounds stop when their tab is closed.
 - News is in German only, and units are metric.
 - Todos stay in one browser profile; there is no sync.
-- Connecting a Spotify account, the desktop notification and the toolbar badge were not covered by the walkthrough. Testing used Google Chrome 158 on macOS only.
+- The automated walkthrough did not cover connecting a Spotify account, the desktop notification, the toolbar badge or the real location prompt; the author tested these manually. The walkthrough ran only on Google Chrome 158 on macOS.
 - `push.command` is the author's macOS helper that commits all changes and then pushes `main`, even if another branch is checked out. It is not needed to use the extension.
 
 **Assistance**
