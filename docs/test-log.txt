@@ -1,0 +1,51 @@
+Momentum test log
+
+Date:     2026-11-26
+Code:     commit beca9c5 (feature/docs-and-audit)
+Browser:  Google Chrome 158.0.8127.37, headless, macOS
+Method:   automated walkthrough run by Claude Code through the DevTools protocol.
+          The walkthrough script is not part of this repository.
+Notes:    A fixed test location (central Lisbon) replaced the real one, and the
+          internet-address location fallback was blocked, so it was not tested.
+          Sound was muted: the check covers that sounds start, not how they sound.
+          The completion alarm was moved forward instead of waiting 25 minutes.
+
+Static checks
+PASS  node --check chrome-extension/newtab.js
+PASS  node --check chrome-extension/background.js
+PASS  manifest.json is valid JSON
+
+Walkthrough
+PASS  extension loads unpacked
+PASS  clock, date and greeting render
+PASS  greeting matches the time of day (Good afternoon)
+PASS  add three todos
+PASS  mark a todo done
+PASS  edit and delete todos; changes survive reload
+PASS  edited name survives reload
+PASS  empty name falls back to the default
+PASS  weather loads for the test location (place shown: Lisbon)
+PASS  surf card shows rating and three time slots
+PASS  news headlines load
+PASS  7 headlines, all linking to tagesschau.de
+PASS  Spotify setup view shows the redirect URI
+PASS  invalid Spotify Client ID is rejected
+PASS  non-Spotify link is rejected
+PASS  pasted playlist link shows the embedded player
+PASS  starting the timer enters focus mode
+PASS  timer counts down (24:58)
+PASS  ambient sound can be switched on
+PASS  all five sounds start without errors
+PASS  "Show all" leaves focus mode while the timer runs
+PASS  pause
+PASS  paused time stays at 24:55
+PASS  reset returns to 25:00
+PASS  sound volume survives reload
+PASS  Escape leaves focus mode
+PASS  when the alarm fires, the session ends and the timer resets
+
+Console errors or warnings: none
+Result: all 27 walkthrough checks and 3 static checks passed.
+
+Not tested: connecting a Spotify account, the desktop notification appearing,
+the toolbar icon and badge, and the real location prompt.

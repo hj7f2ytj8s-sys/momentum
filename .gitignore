@@ -1,0 +1,17 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local configuration, secrets and keys (a packed extension creates a .pem key)
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencies, logs and packaged builds
+node_modules/
+*.log
+*.crx
+*.zip
