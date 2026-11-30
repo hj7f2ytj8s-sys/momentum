@@ -29,7 +29,7 @@ No secrets, email addresses or local paths were found in the files. Every declar
 | 6 | Improvement | Empty test file. | `hello.txt` | **Fixed:** removed. |
 | 7 | Improvement | Helper script commits all changes and pushes straight to `main`. | `push.command` | **Accepted:** the author chose to keep it; `.gitignore` lowers the risk; noted in the README. |
 | 8 | Improvement | The author's first name is the default greeting name for every user. | `chrome-extension/newtab.js` | **Accepted:** the author chose to keep it; noted in the README. |
-| 9 | Improvement | No `LICENSE` file. | repository root | **Open:** the choice of license is the author's. |
+| 9 | Improvement | No `LICENSE` file. | repository root | **Fixed** after round 3: the author chose the MIT License. |
 | 10 | Improvement | Earlier commit messages ("test", "Update Momentum") do not describe the changes. | Git history | **Accepted:** history not rewritten; new commits are descriptive. |
 | 11 | Improvement | No automated tests. | repository | **Documented:** README and walkthrough log. |
 | 12 | Possible concern | Location is sent to Open-Meteo and BigDataCloud, with a fallback based on the internet address. | `chrome-extension/newtab.js` | **Documented** in the README. |
@@ -90,19 +90,52 @@ This was a check of the merged result, not a further audit round. Documentation 
 
 ### Manual test by the author (reported 2026-11-30)
 
-The author reports testing these features, which the walkthrough did not cover, and that they work: connecting a Spotify account, the desktop notification, the toolbar badge and the real location prompt. Claude Code did not observe this test.
+The author reports testing features which the walkthrough did not cover, and that they work: connecting a Spotify account, the desktop notification, the toolbar badge and the weather feature with their location. Claude Code did not observe this test.
+
+**Correction (finding 22):** an earlier version of this record referred to a "real location prompt". Chrome shows no such prompt for this extension.
+
+## Round 3
+
+- **Date:** 2026-11-30
+- **Commit audited:** `447f685` (`main`)
+- **Run by:** the author submitted the course audit prompt to Claude Code in a separate session for this project.
+
+### What was checked
+
+Reported by that session: a secret and personal data search of all 17 commits, commit metadata, tracked, untracked and ignored files, image metadata, dependencies and configuration, the README topics, and code review. It ran no project code and did not contact GitHub. It found nothing that should block publication. Its findings were then checked in the main session before deciding.
+
+### Findings and decisions
+
+| # | Type | Finding | Location | Decision and fix |
+|---|---|---|---|---|
+| 22 | Confirmed | The geolocation permission means Chrome shows no prompt and location is sent automatically; the records wrongly mentioned a tested "location prompt". Confirmed by a test on a new profile. | `manifest.json`, documentation | **Fixed:** records corrected and README explains it. |
+| 23 | Confirmed | Testing limits omitted the internet-address fallback and clicking the toolbar icon. | `README.md` | **Fixed** in the README. |
+| 24 | Confirmed | Playlist cover images load from addresses Spotify returns; undocumented. | `chrome-extension/newtab.js` | **Fixed** in the README. |
+| 25 | Confirmed | Any failed token refresh, also when offline, removed the Spotify sign-in. | `chrome-extension/newtab.js` | **Fixed:** removed only when Spotify rejects the token. Tested with simulated replies. |
+| 26 | Improvement | Ignore rules missed assistant settings, Chrome's `_metadata/`, sync duplicates and `*.p12`. | `.gitignore` | **Fixed.** |
+| 27 | Possible concern | Open-Meteo was credited in the README but not on the page. | `chrome-extension/newtab.html` | **Fixed:** credit added. |
+| 28 | Possible concern | Moving the extension folder may reset stored data and change the Redirect URI. Not tested. | `README.md` | **Documented** in the README. |
+| 29 | Possible concern | Third-party terms for headlines, artwork and data services. | `docs/screenshots/`, data services | **Documented:** not checked. |
+| 30 | Possible concern | The author's local copy had cloud-only files and leftover temporary Git objects. Does not affect the published repository. | local folder | **Accepted:** the author was advised to keep the folder downloaded. |
+
+The round also repeated the missing license (finding 9, now fixed), the outdated audit record (this round) and risks already accepted.
+
+### Checks after the fixes
+
+On commit `092e962`, all checks in [`docs/test-log.txt`](docs/test-log.txt) passed.
 
 ### Remaining limitations and accepted risks
 
 - `push.command` kept (findings 7 and 19) and default greeting name kept (finding 8).
-- No `LICENSE` file (finding 9) and no automated tests (finding 11).
+- No automated tests (finding 11).
 - Relay email address and brief early commit messages in Git history (findings 10 and 14).
 - Spotify tokens stored unencrypted in extension storage (finding 13).
 - Fixed surf location (finding 15) and third-party content and terms (finding 16).
 
 ### Not verified
 
-- Claude Code did not itself test connecting a Spotify account, the desktop notification, the toolbar badge or the real location prompt (see the author's manual test).
+- Claude Code did not itself test connecting a Spotify account, the desktop notification, the toolbar badge or the real location lookup (see the author's manual test).
+- Whether macOS asks for location permission, clicking the toolbar icon and the internet-address location fallback.
 - Other Chrome versions, other Chromium browsers, Windows and Linux.
 - The terms of use of Open-Meteo, BigDataCloud, tagesschau and Spotify.
 - The origin of the images beyond the author's statement that they were created with Claude.
