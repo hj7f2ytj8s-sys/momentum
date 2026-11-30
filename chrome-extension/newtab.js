@@ -668,7 +668,7 @@ async function spotifyTokenRequest(params) {
     body: new URLSearchParams(params),
   });
   const d = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(d.error_description || d.error || "HTTP " + res.status);
+  if (!res.ok) throw Object.assign(new Error(d.error_description || d.error || "HTTP " + res.status), { code: d.error });
   return d;
 }
 
@@ -701,6 +701,8 @@ async function spotifyAccessToken() {
     await lsSet({ spotifyAuth: next });
     return next.access_token;
   } catch (e) {
+    // Forget the sign-in only when Spotify rejects the token; keep it when offline or on a server error.
+    if (e.code !== "invalid_grant") throw new Error("couldn't reach Spotify - please try again");
     await chrome.storage.local.remove("spotifyAuth");
     throw new Error("session expired - please reconnect");
   }
