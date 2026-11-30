@@ -88,6 +88,10 @@ On `main` at commit `0d9e5bb`, after pull request #1:
 
 This was a check of the merged result, not a further audit round. Documentation changes made after commit `0d9e5bb` were not audited again.
 
+### Manual test by the author (reported 2026-11-30)
+
+The author reports testing these features, which the walkthrough did not cover, and that they work: connecting a Spotify account, the desktop notification, the toolbar badge and the real location prompt. Claude Code did not observe this test.
+
 ### Remaining limitations and accepted risks
 
 - `push.command` kept (findings 7 and 19) and default greeting name kept (finding 8).
@@ -98,7 +102,7 @@ This was a check of the merged result, not a further audit round. Documentation 
 
 ### Not verified
 
-- Connecting a Spotify account, the desktop notification, the toolbar badge and the real location prompt.
+- Claude Code did not itself test connecting a Spotify account, the desktop notification, the toolbar badge or the real location prompt (see the author's manual test).
 - Other Chrome versions, other Chromium browsers, Windows and Linux.
 - The terms of use of Open-Meteo, BigDataCloud, tagesschau and Spotify.
 - The origin of the images beyond the author's statement that they were created with Claude.

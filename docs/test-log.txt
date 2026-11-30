@@ -47,5 +47,10 @@ PASS  when the alarm fires, the session ends and the timer resets
 Console errors or warnings: none
 Result: all 27 walkthrough checks and 3 static checks passed.
 
-Not tested: connecting a Spotify account, the desktop notification appearing,
-the toolbar icon and badge, and the real location prompt.
+Not covered by the walkthrough: connecting a Spotify account, the desktop
+notification appearing, the toolbar icon and badge, and the real location prompt.
+
+Manual test by the author (reported 2026-11-30)
+The author reports that connecting a Spotify account, the desktop notification,
+the toolbar badge and the real location prompt work. Claude Code did not
+observe this test.
