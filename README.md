@@ -102,6 +102,9 @@ push.command        author's helper script (see Limitations)
 - **Web Audio** can create ambient sounds from filtered noise, so no audio files are needed.
 - **Handling outside data**: text is inserted with `textContent`, and news links are only accepted if they point to tagesschau.de.
 - **Caching with timestamps** shows content at once and limits requests.
+-  I learned that Chrome can shut down an extension's background part when nothing is going on, to save memory. A normal countdown would be lost, so the focus timer saves its finish time instead.
+- I learned that a secret password in the code would be visible to anyone. So Momentum signs in to Spotify with a new code each time, and each code only works once.
+- I learned why Momentum keeps weather and surf data for 30 minutes: free services limit how many requests you can make, saved data shows up faster, and the weather barely changes in that time. News is kept for only 15 minutes so it does not get outdated.
 
 ### Challenge: leftover popup files
 
