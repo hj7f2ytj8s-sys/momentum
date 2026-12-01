@@ -97,26 +97,13 @@ push.command        author's helper script (see Limitations)
 
 ## Learning
 
-- **Manifest V3 background workers** can be shut down when idle, so the timer stores its end time and uses `chrome.alarms` instead of relying on a running interval.
-- **OAuth with PKCE** lets an extension sign in to Spotify without shipping a client secret.
-- **Web Audio** can create ambient sounds from filtered noise, so no audio files are needed.
-- **Handling outside data**: text is inserted with `textContent`, and news links are only accepted if they point to tagesschau.de.
-- **Caching with timestamps** shows content at once and limits requests.
--  I learned that Chrome can shut down an extension's background part when nothing is going on, to save memory. A normal countdown would be lost, so the focus timer saves its finish time instead.
+- I learned that Chrome can shut down an extension's background part when nothing is going on, to save memory. A normal countdown would be lost, so the focus timer saves its finish time instead.
 - I learned that a secret password in the code would be visible to anyone. So Momentum signs in to Spotify with a new code each time, and each code only works once.
 - I learned why Momentum keeps weather and surf data for 30 minutes: free services limit how many requests you can make, saved data shows up faster, and the weather barely changes in that time. News is kept for only 15 minutes so it does not get outdated.
 
-### Challenge: leftover popup files
-
-Claude Code found and resolved this problem while preparing the project for publication.
-
-- **Problem**: the repository held `popup.html`, `popup.js` and `popup.css`, but the manifest declared no popup, and `popup.js` looked for timer elements that `popup.html` did not contain. It was unclear which code was really in use.
-- **Approach**: searched the manifest and all other files for references, found none, removed the three files, and then checked that the extension still loads and the timer works.
-- **Takeaway**: after changing a design, remove what it replaced, so the repository shows only the code that runs.
-
-### Challenge: The greeting showed "Name"
-- **Problem**: When I first opened Momentum, the greeting said "Name" instead of my name, even though I had given Claude my name.
-- **Approach**: I noticed it right away and asked Claude Code to "use my name instead of 'Name' – make sure it is right". Claude Code changed the code, and I committed the fix.
+### Challenge: The greeting showed "friend"
+- **Problem**: When I first opened Momentum, the greeting said "friend" instead of my name, even though I had given Claude my name.
+- **Approach**: I noticed it right away and asked Claude Code to use my name instead of "friend" and to make sure it was right. Claude Code changed the code, and I committed the fix.
 - **Takeaway**: Be as specific as possible when prompting.
 
 ## Limitations and assistance
@@ -135,6 +122,7 @@ Claude Code found and resolved this problem while preparing the project for publ
 
 **Assistance**
 - AI: the code, icons and background image were created with Claude (Anthropic) from the author's instructions. Claude Code then wrote this README, ran the walkthrough, took the screenshots, removed the unused files and ran the publication audit ([`AUDIT.md`](AUDIT.md)).
+- Claude (Opus 5.5, Anthropic) interviewed me and helped edit the wording of the Learning section.
 - License: the code is available under the [MIT License](LICENSE). It does not cover third-party headlines, data or artwork.
 - External code: no libraries. The pink noise filter uses the widely published coefficients by Paul Kellet.
 - Data and content: weather and wave data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0); headlines © tagesschau.de; player and playlist content by Spotify; place names by BigDataCloud.
