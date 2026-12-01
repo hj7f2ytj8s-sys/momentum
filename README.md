@@ -114,6 +114,11 @@ Claude Code found and resolved this problem while preparing the project for publ
 - **Approach**: searched the manifest and all other files for references, found none, removed the three files, and then checked that the extension still loads and the timer works.
 - **Takeaway**: after changing a design, remove what it replaced, so the repository shows only the code that runs.
 
+### Challenge: The greeting showed "Name"
+- **Problem**: When I first opened Momentum, the greeting said "Name" instead of my name, even though I had given Claude my name.
+- **Approach**: I noticed it right away and asked Claude Code to "use my name instead of 'Name' – make sure it is right". Claude Code changed the code, and I committed the fix.
+- **Takeaway**: Be as specific as possible when prompting.
+
 ## Limitations and assistance
 
 **Limitations**
